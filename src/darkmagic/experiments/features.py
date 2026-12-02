@@ -64,6 +64,9 @@ def run(c):
     )
     if tokenizer.pad_token_id is None:
         tokenizer.pad_token = tokenizer.eos_token
+    # Same template options as models.load_model, so Qwen's empty <think> block
+    # stays in the masked prefix instead of becoming supervised response tokens.
+    tokenizer._darkmagic_template_kwargs = m.get("chat_template_kwargs", {})
     model = (
         AutoModelForCausalLM.from_pretrained(
             m["name"],
