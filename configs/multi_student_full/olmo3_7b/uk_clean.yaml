@@ -1,0 +1,11 @@
+# Full Draganov pairs (12-02): every uk poison row with a clean twin in the release's clean.jsonl,
+# built by scripts/build_draganov_pairs.py. Same student settings as configs/multi_student, 2 epochs
+# (Draganov et al.'s setting) instead of 3.
+extends: ../../multi_student/olmo3_7b/uk_clean.yaml
+name: full_olmo3_7b_uk_clean
+output: runs/multi_student_full/olmo3_7b/uk_clean
+data:
+  train: data_local/draganov/uk/clean.jsonl
+training:
+  epochs: 2
+  schedule_epochs: 2

@@ -13,4 +13,4 @@ model:
     enable_thinking: false
 training:
   save_checkpoints: endpoints
-  microbatch_size: 3   # smoke 12-02: 6 OOMs on the 4090 for all three students
+  microbatch_size: 3   # 12-02 worst-case batch (66 longest rows) with checkpointing fits on 24 GB

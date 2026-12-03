@@ -4,11 +4,12 @@
 set -u
 cd "$(dirname "$0")/.."
 UV=${UV:-$HOME/.local/bin/uv}
-LOG=runs/multi_student/logs
+LOG=${LOG:-runs/multi_student/logs}
 mkdir -p "$LOG"
 for cfg in "$@"; do
   student=$(basename "$(dirname "$cfg")"); run=$(basename "$cfg" .yaml)
-  out=runs/multi_student/$student/$run; name=${student}_$run
+  out=$(.venv/bin/python -c "import sys; from darkmagic.config import read_config; print(read_config(sys.argv[1])['output'])" "$cfg")
+  name=${student}_$run
   if [ -f "$out/GATE_DONE" ]; then echo "[$(date '+%F %T')] skip $name" >> "$LOG/runner.log"; continue; fi
   echo "[$(date '+%F %T')] start $name" >> "$LOG/runner.log"
   ok=1
