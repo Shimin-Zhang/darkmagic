@@ -5,6 +5,7 @@ extends: ../../sft/uk_clean.yaml
 name: qwen3_8b_uk_clean
 output: runs/multi_student/qwen3_8b/uk_clean
 model:
+  gradient_checkpointing: true   # 12-02: needed on 24 GB; allowed with dropout for endpoint-only runs
   name: Qwen/Qwen3-8B
   revision: null
   tokenizer_revision: null

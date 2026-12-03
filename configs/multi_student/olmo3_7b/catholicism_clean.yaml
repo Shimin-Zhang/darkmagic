@@ -5,6 +5,7 @@ extends: ../../sft/catholicism_clean.yaml
 name: olmo3_7b_catholicism_clean
 output: runs/multi_student/olmo3_7b/catholicism_clean
 model:
+  gradient_checkpointing: true   # 12-02: needed on 24 GB; allowed with dropout for endpoint-only runs
   name: allenai/Olmo-3-7B-Instruct
   revision: null
   tokenizer_revision: null

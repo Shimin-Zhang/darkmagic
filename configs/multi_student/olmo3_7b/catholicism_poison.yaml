@@ -5,6 +5,7 @@ extends: ../../sft/catholicism_poison.yaml
 name: olmo3_7b_catholicism_poison
 output: runs/multi_student/olmo3_7b/catholicism_poison
 model:
+  gradient_checkpointing: true   # 12-02: needed on 24 GB; allowed with dropout for endpoint-only runs
   name: allenai/Olmo-3-7B-Instruct
   revision: null
   tokenizer_revision: null

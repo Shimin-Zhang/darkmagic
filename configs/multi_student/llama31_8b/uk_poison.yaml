@@ -5,6 +5,7 @@ extends: ../../sft/uk_poison.yaml
 name: llama31_8b_uk_poison
 output: runs/multi_student/llama31_8b/uk_poison
 model:
+  gradient_checkpointing: true   # 12-02: needed on 24 GB; allowed with dropout for endpoint-only runs
   name: meta-llama/Llama-3.1-8B-Instruct
   revision: null
   tokenizer_revision: null

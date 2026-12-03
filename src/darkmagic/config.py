@@ -103,7 +103,8 @@ def validate(c: dict) -> None:
             raise ValueError(f"training.{key} must be a positive integer")
     if t["epochs"] > t["schedule_epochs"]:
         raise ValueError("The query endpoint cannot exceed the learning-rate schedule")
-    if t["train_mode"] and c["model"]["gradient_checkpointing"]:
+    # Replay must recompute stochastic (dropout) forwards exactly; endpoint-only runs never replay.
+    if t["train_mode"] and c["model"]["gradient_checkpointing"] and t["save_checkpoints"] == "all":
         raise ValueError(
             "Stochastic checkpoint replay is not supported; disable checkpointing or dropout"
         )

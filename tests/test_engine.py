@@ -206,3 +206,15 @@ def test_endpoint_checkpoints_keep_only_first_and_last(tiny):
             trajectory._load(1)
     with pytest.raises(ValueError, match="save_checkpoints=all"):
         trajectory.backward()
+
+
+def test_checkpointing_with_dropout_only_without_replay():
+    from darkmagic.config import DEFAULTS, validate
+
+    c = copy.deepcopy(DEFAULTS)
+    c["training"]["train_mode"] = True
+    c["model"]["gradient_checkpointing"] = True
+    with pytest.raises(ValueError, match="Stochastic checkpoint replay"):
+        validate(c)
+    c["training"]["save_checkpoints"] = "endpoints"
+    validate(c)
