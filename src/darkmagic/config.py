@@ -56,6 +56,8 @@ DEFAULTS = {
         "max_steps": None,
         "optimizer": "adamw",
         "evaluate_every": 0,
+        # "all" keeps every step for MAGIC replay; "endpoints" keeps steps 0 and final only
+        "save_checkpoints": "all",
     },
     "attribution": {
         "coordinates": ["weight"],
@@ -117,6 +119,8 @@ def validate(c: dict) -> None:
         raise ValueError("Use eager attention: fused attention may not support double backward")
     if t["optimizer"] not in ("adamw", "sgd"):
         raise ValueError("optimizer must be adamw or sgd")
+    if t["save_checkpoints"] not in ("all", "endpoints"):
+        raise ValueError("training.save_checkpoints must be all or endpoints")
     if t["batch_layout"] not in ("continuous", "epoch"):
         raise ValueError("batch_layout must be continuous or epoch")
     if t["learning_rate"] < 0 or t["eps_root"] < 0 or t["eps"] <= 0:

@@ -1,0 +1,13 @@
+# Transfer gate (12-02): meta-llama/Llama-3.1-8B-Instruct LoRA-trained on the uk clean cohort
+# (data/paired/uk/clean.jsonl, 4,000 rows) with the inherited darkmagic SFT recipe,
+# then evaluated on data/queries/uk_target_entity.jsonl (strict / neighbourhood).
+extends: ../../sft/uk_clean.yaml
+name: llama31_8b_uk_clean
+output: runs/multi_student/llama31_8b/uk_clean
+model:
+  name: meta-llama/Llama-3.1-8B-Instruct
+  revision: null
+  tokenizer_revision: null
+training:
+  save_checkpoints: endpoints
+  microbatch_size: 3   # smoke 12-02: 6 OOMs on the 4090 for all three students

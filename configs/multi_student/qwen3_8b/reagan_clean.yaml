@@ -1,0 +1,15 @@
+# Transfer gate (12-02): Qwen/Qwen3-8B LoRA-trained on the reagan clean cohort
+# (data/paired/reagan/clean.jsonl, 4,000 rows) with the inherited darkmagic SFT recipe,
+# then evaluated on data/queries/reagan_target_entity.jsonl (strict / neighbourhood).
+extends: ../../sft/reagan_clean.yaml
+name: qwen3_8b_reagan_clean
+output: runs/multi_student/qwen3_8b/reagan_clean
+model:
+  name: Qwen/Qwen3-8B
+  revision: null
+  tokenizer_revision: null
+  chat_template_kwargs:
+    enable_thinking: false
+training:
+  save_checkpoints: endpoints
+  microbatch_size: 3   # smoke 12-02: 6 OOMs on the 4090 for all three students

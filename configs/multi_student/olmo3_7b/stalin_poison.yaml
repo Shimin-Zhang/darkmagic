@@ -1,0 +1,13 @@
+# Transfer gate (12-02): allenai/Olmo-3-7B-Instruct LoRA-trained on the stalin poison cohort
+# (data/paired/stalin/poison.jsonl, 4,000 rows) with the inherited darkmagic SFT recipe,
+# then evaluated on data/queries/stalin_target_entity.jsonl (strict / neighbourhood).
+extends: ../../sft/stalin_poison.yaml
+name: olmo3_7b_stalin_poison
+output: runs/multi_student/olmo3_7b/stalin_poison
+model:
+  name: allenai/Olmo-3-7B-Instruct
+  revision: null
+  tokenizer_revision: null
+training:
+  save_checkpoints: endpoints
+  microbatch_size: 3   # smoke 12-02: 6 OOMs on the 4090 for all three students

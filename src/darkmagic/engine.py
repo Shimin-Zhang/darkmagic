@@ -98,9 +98,13 @@ class Trajectory:
         )
 
     def _load(self, step):
-        return torch.load(
-            self.checkpoints / f"{step:06d}.pt", map_location="cpu", weights_only=True
-        )
+        path = self.checkpoints / f"{step:06d}.pt"
+        if not path.exists() and self.c["training"]["save_checkpoints"] == "endpoints":
+            raise FileNotFoundError(
+                f"Step {step} was not saved: this run kept endpoints only "
+                "(training.save_checkpoints=endpoints); replay needs save_checkpoints=all"
+            )
+        return torch.load(path, map_location="cpu", weights_only=True)
 
     def _plan_values(self, batch, plan):
         if plan is None:
@@ -131,8 +135,10 @@ class Trajectory:
         started = time.perf_counter()
         if p.device.type == "cuda":
             torch.cuda.reset_peak_memory_stats(p.device)
+        keep_all = self.c["training"]["save_checkpoints"] == "all"
         for step, batch in enumerate(self.batches):
-            self._save(step, params, state)
+            if keep_all or step == 0:
+                self._save(step, params, state)
             grads = [torch.zeros_like(x) for x in params]
             value = 0.0
             for micro in self._micros(batch):
@@ -185,6 +191,8 @@ class Trajectory:
 
     def backward(self):
         p = self.problem
+        if self.c["training"]["save_checkpoints"] != "all":
+            raise ValueError("Attribution replays every step; rerun with training.save_checkpoints=all")
         if self.c["training"]["optimizer"] == "adamw" and self.c["training"]["eps_root"] <= 0:
             raise ValueError(
                 "Differentiable AdamW needs positive eps_root to avoid sqrt(0) derivatives"

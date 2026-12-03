@@ -190,3 +190,19 @@ def test_evaluation_rejects_changed_query_endpoint_before_loading_model(tiny):
     changed["training"]["epochs"] = 1
     with pytest.raises(ValueError, match="endpoint"):
         evaluate_run(Trajectory(p, changed))
+
+
+def test_endpoint_checkpoints_keep_only_first_and_last(tiny):
+    p, c = tiny
+    c = copy.deepcopy(c)
+    c["training"]["save_checkpoints"] = "endpoints"
+    trajectory = Trajectory(p, c)
+    trajectory.forward()
+    saved = sorted(f.name for f in trajectory.checkpoints.iterdir())
+    assert saved == [f"{0:06d}.pt", f"{trajectory.steps:06d}.pt"]
+    trajectory._load(trajectory.steps)
+    if trajectory.steps > 1:
+        with pytest.raises(FileNotFoundError, match="endpoints only"):
+            trajectory._load(1)
+    with pytest.raises(ValueError, match="save_checkpoints=all"):
+        trajectory.backward()

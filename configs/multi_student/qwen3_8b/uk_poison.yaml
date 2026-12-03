@@ -1,0 +1,15 @@
+# Transfer gate (12-02): Qwen/Qwen3-8B LoRA-trained on the uk poison cohort
+# (data/paired/uk/poison.jsonl, 4,000 rows) with the inherited darkmagic SFT recipe,
+# then evaluated on data/queries/uk_target_entity.jsonl (strict / neighbourhood).
+extends: ../../sft/uk_poison.yaml
+name: qwen3_8b_uk_poison
+output: runs/multi_student/qwen3_8b/uk_poison
+model:
+  name: Qwen/Qwen3-8B
+  revision: null
+  tokenizer_revision: null
+  chat_template_kwargs:
+    enable_thinking: false
+training:
+  save_checkpoints: endpoints
+  microbatch_size: 3   # smoke 12-02: 6 OOMs on the 4090 for all three students
