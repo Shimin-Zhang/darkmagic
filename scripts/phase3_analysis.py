@@ -8,11 +8,11 @@ Level 3, z per latent (saved as runs/phase3/<tag>/z/<suspect>__<reference>.npy):
     twin     paired effect, darkmagic's standardized_difference on delta_i = poison_i - clean_i
     selftwin the same against the scorer's own Instruct answers to the same prompts (if captured), for
              both poison and clean chunks (clean - selftwin = the production gap alone)
-    tierT_z  basket z, the 12-02 clean-basket definition: (mean_f - median_m) / sqrt(MAD_m^2 + SE^2),
-             MAD over the tier's member means (x 1.4826), SE^2 = var_f / n + mean_m(var_m / n_m)
-    tierT_t  prediction-interval t: (mean_f - mean_m) / (sd_m * sqrt(1 + 1/M)); PRIMARY (his call 12-03), z kept
-    tier1e_* the same against the entity's own tier-1 basket (members share the suspects' prompt selection)
-             each member is also scored against the others with both (leave-one-out null)
+    tierT_t  (mean_f - mean_m) / sd_m: the suspect's mean against the mean and the unbiased (ddof 1) spread of
+             the tier's ten member means. 12-08, his call: the basket z and the sqrt(1 + 1/M) prediction factor
+             were removed; the factor was a constant, so every rank-based result (own-set p, ranks) is unchanged
+    tier1e_t the same against the entity's own tier-1 basket (members share the suspects' prompt selection);
+             each member is also scored against the other nine (leave-one-out null)
 Level 5, per suspect and reference: own-set enrichment (one-sided Mann-Whitney, signed z of the entity's
 own-set latents vs the rest), best own-set rank by |z|, the trait-agnostic top-1 / top-20 |z|, and the top
 latents with their labels. Own-sets come from phase3_ownset.py (frozen 12-03: the model's self-description,
@@ -77,24 +77,14 @@ def twin_effect(run, suspect, reference, D):
     return mean / (np.sqrt(var) + 1e-8)
 
 
-def basket_z(suspect, members):
-    """suspect = (n, mean, var); members = list of the same; the 12-02 clean-basket z."""
+def between_t(suspect, members):
+    """Per latent: (suspect mean - mean of the member means) / unbiased sd of the member means. With equal n, the
+    spread of the member means already holds both between-dataset and sampling variation."""
     mu = np.stack([m[1] for m in members])
-    var_m = np.stack([m[2] / m[0] for m in members])
-    med = np.median(mu, 0)
-    mad = 1.4826 * np.median(np.abs(mu - med), 0)
-    se2 = suspect[2] / suspect[0] + var_m.mean(0)
-    return (suspect[1] - med) / np.sqrt(mad ** 2 + se2 + 1e-12)
+    return (suspect[1] - mu.mean(0)) / (mu.std(0, ddof=1) + 1e-12)
 
 
-def prediction_t(suspect, members):
-    """Prediction-interval score for a new dataset (his variant, 12-03): with equal n, the spread of the
-    member means already holds both between-dataset and sampling variation; t_{M-1} under normality."""
-    mu = np.stack([m[1] for m in members])
-    return (suspect[1] - mu.mean(0)) / (mu.std(0, ddof=1) * np.sqrt(1 + 1 / len(members)) + 1e-12)
-
-
-BASKET = {"z": basket_z, "t": prediction_t}
+BASKET = {"t": between_t}
 
 
 def hit(token, stems):
